@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https: http://127.0.0.1:* http://localhost:*; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Viagem — celulares e relatórios</title>
+  <link rel="stylesheet" href="styles.css"><script type="module" src="app.js"></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <a class="brand" href="./"><span class="brand-icon" aria-hidden="true">V</span>viagem<span class="tag">teste</span></a>
+    <p class="nav-label">ACOMPANHAMENTO</p>
+    <nav aria-label="Navegação"><a href="#inicio" class="active">Visão geral</a><a href="#relatorios">Relatórios</a><a href="#celulares">Celulares</a><a href="#baixar">Aplicativo Android</a></nav>
+    <div class="sidebar-note"><strong>Você decide quando começa.</strong><p>O celular inicia cada sessão com a autorização de quem o usa.</p></div>
+    <div class="sidebar-footer">Protótipo 0.1 · Android 12 ou superior</div>
+  </aside>
+  <main id="inicio">
+    <header class="topbar"><span id="modeLabel" class="status">Prévia local</span><button class="button secondary small" id="loginToggle">Entrar na master</button><button class="button secondary small" id="logout" hidden>Sair</button></header>
+    <section class="intro"><div><p class="eyebrow">SEU PAINEL DE ACOMPANHAMENTO</p><h1>Seus celulares,<br>em um só lugar.</h1><p class="lead">Veja os testes de localização, câmera e microfone. Confira o que continuou funcionando com a tela bloqueada.</p></div><div class="intro-actions"><a class="button primary" href="downloads/viagem-teste-0.1.apk" download>Baixar APK de teste</a><button class="button secondary" id="importTop">Abrir um relatório</button><span>Versão 0.1 · instalação manual</span></div></section>
+    <div id="notice" class="notice" role="status">O APK já pode ser baixado. Os relatórios importados são lidos neste navegador. O acompanhamento online depende da conexão da master.</div>
+    <section id="loginPanel" class="panel login-panel" hidden><h2>Entrar na master</h2><p>Use o endereço do servidor e a senha definidos na publicação.</p><form id="loginForm"><label>Endereço do servidor<input id="apiUrl" type="url" placeholder="https://seu-servidor/api" required></label><label>Senha<input id="password" type="password" autocomplete="current-password" required></label><button class="button primary" type="submit">Entrar</button></form><p class="muted">A sessão fica apenas nesta aba e expira após uma hora.</p></section>
+
+    <section id="relatorios" class="report-section"><div class="section-heading"><div><p class="eyebrow">RESULTADO DO TESTE</p><h2 id="reportTitle">Nenhum relatório aberto</h2></div><div class="inline-actions"><button class="button secondary small" id="example">Ver exemplo</button><label class="button secondary small file-button">Importar JSON<input id="reportFile" type="file" accept="application/json,.json"></label></div></div>
+      <div id="emptyState" class="empty panel"><span class="empty-icon" aria-hidden="true">◎</span><h3>O primeiro teste começa no celular.</h3><p>Instale o APK, inicie uma sessão e bloqueie a tela por alguns minutos. Depois salve o relatório JSON e abra-o aqui.</p><div class="steps"><span><b>1</b> Instalar e autorizar</span><span><b>2</b> Bloquear e aguardar</span><span><b>3</b> Encerrar e exportar</span></div></div>
+      <div id="reportContent" hidden>
+        <div class="report-meta"><span id="reportMeta"></span><label>Teste<select id="sessionSelect" aria-label="Escolher teste"></select></label></div>
+        <div class="metrics"><article class="metric"><span>LOCALIZAÇÃO</span><strong id="locationCount">0</strong><p id="locationDetail"></p></article><article class="metric"><span>CÂMERA</span><strong id="cameraCount">0</strong><p id="cameraDetail"></p></article><article class="metric"><span>MICROFONE</span><strong id="micCount">0</strong><p id="micDetail"></p></article><article class="metric"><span>TEMPO DE TESTE</span><strong id="duration">0</strong><p id="durationDetail"></p></article></div>
+        <div class="two-columns"><article class="panel"><div class="section-heading compact"><h3>Com a tela bloqueada</h3><span id="lockBadge" class="pill"></span></div><div id="lockResults" class="result-list"></div><p class="muted">Contagens indicam recebimento de dados. Não comprovam qualidade de áudio/vídeo nem acesso remoto.</p></article><article class="panel"><div class="section-heading compact"><h3>Trajeto registrado</h3><span id="routeBadge" class="pill"></span></div><svg id="route" viewBox="0 0 500 180" role="img" aria-label="Trajeto dos pontos registrados, sem mapa externo"></svg><p id="routeInfo" class="muted"></p><a id="mapLink" class="text-link" target="_blank" rel="noopener noreferrer" hidden>Abrir última posição no OpenStreetMap</a></article></div>
+        <article class="panel timeline-panel"><div class="section-heading compact"><h3>Linha do tempo</h3><button id="downloadReport" class="button secondary small">Baixar relatório aberto</button></div><div class="table-scroll"><table><thead><tr><th>Tempo</th><th>Evento</th><th>Detalhes</th></tr></thead><tbody id="events"></tbody></table></div></article>
+      </div>
+    </section>
+
+    <section id="celulares"><div class="section-heading"><div><p class="eyebrow">MASTER</p><h2>Celulares vinculados</h2></div><button class="button secondary small" id="refreshDevices" disabled>Atualizar</button></div><div class="panel"><p id="deviceMessage">Entre na master para cadastrar celulares e acompanhar os envios.</p><form id="inviteForm" class="enroll" hidden><label>Nome do celular<input id="deviceName" placeholder="Ex.: Xiaomi do Freitas" maxlength="60" required></label><button class="button primary" type="submit">Criar vínculo</button></form><div id="inviteResult" class="invite" hidden><h3>Vínculo pronto</h3><p id="inviteName"></p><code id="inviteCode"></code><p class="muted">Código de uso único, válido por uma hora. No APK, abra “Conectar à sua master”.</p><a id="openApp" class="button secondary">Abrir vínculo no aplicativo</a></div><div id="deviceList" class="device-list"></div></div></section>
+
+    <section id="baixar" class="download-panel"><div><p class="eyebrow">APK INDEPENDENTE</p><h2>Um teste curto.<br>Um resultado verificável.</h2><p>O aplicativo coleta posições e mede o recebimento de quadros e amostras de áudio. Você pode parar pela tela ou pela notificação. Cada teste termina em até 15 minutos.</p><p class="muted">Nesta versão, áudio e vídeo são avaliados no aparelho; não há transmissão ou gravação dessas mídias.</p></div><div><a href="downloads/viagem-teste-0.1.apk" download class="button primary">Baixar Viagem Teste 0.1</a><a href="downloads/viagem-teste-0.1.apk.sha256" class="text-link" download>Conferir SHA-256 do arquivo</a><ol><li>Transfira o APK para o celular e abra o arquivo.</li><li>Autorize a instalação para o aplicativo usado para abrir o APK.</li><li>No Viagem Teste, autorize os sensores e inicie.</li><li>Ao terminar, salve o JSON em Downloads e envie no chat.</li></ol></div></section>
+    <footer>Viagem Teste · Diagnóstico com consentimento · Dados locais até você exportar ou conectar sua master.</footer>
+  </main>
+  <div id="toast" class="toast" role="alert" hidden></div>
+</body>
+</html>
